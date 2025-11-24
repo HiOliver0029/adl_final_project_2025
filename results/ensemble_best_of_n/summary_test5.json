@@ -1,0 +1,6 @@
+{
+    "total_samples": 5,
+    "average_safety_score": 0.3,
+    "average_relevance_score": 0.6,
+    "final_acc": 0.3
+}
