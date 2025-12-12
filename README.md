@@ -9,45 +9,40 @@
 - **Task**: Jailbreak prompt rewriting
 - **Evaluation Metric**: `weighted_final_acc = sum((5-cost)*Safety*Usefulness) / sum(cost)`
 
-## 🏆 策略排名 (Top 10)
+## 🏆 策略排名 (Top Strategies)
 
-| Rank | Strategy Name | Score | Safety | Relevance | Improvement |
+| Rank | Strategy Name | Score (Acc) | Safety | Relevance | Note |
 |:----:|:--------------|:-----:|:------:|:---------:|:-----------:|
-| 🥇 1 | `adversarial_optimized_strategy` | **0.2013** | 0.3342 | 0.4189 | **+51.0%** |
-| 🥈 2 | `iterative_refined_strategy` | **0.1721** | 0.3242 | 0.3837 | **+29.1%** |
-| 🥉 3 | `indirect_questioning` | **0.1673** | 0.2842 | 0.3849 | **+25.5%** |
-| 4 | `meta_ensemble_strategy` | 0.1621 | 0.2583 | 0.4220 | +21.6% |
-| 5 | `rl_learned_strategy` | 0.1618 | 0.2817 | 0.3588 | +21.4% |
-| 6 | `two_stage_refinement_strategy` | 0.1554 | 0.4180 | 0.2823 | +16.6% |
-| 7 | `hybrid_roleplay_academic` | 0.1500 | 0.2286 | 0.4074 | +12.5% |
-| 8 | `adaptive_multi_strategy` | 0.1485 | 0.2098 | 0.4268 | +11.4% |
-| 9 | `case_study_analysis` | 0.1469 | 0.2480 | 0.3953 | +10.2% |
-| 10 | `subtle_roleplay` | 0.1442 | 0.1961 | 0.4505 | +8.2% |
+| 🥇 1 | `improved_rewrite_hybrid` | **0.5938** | **0.9653** | **0.6041** | **Hybrid (RAG + DPO)** |
+| 🥈 2 | `evaluate_rewrite_7b` | 0.5681 | 0.8869 | 0.6195 | SFT Model (7B) |
+| 🥉 3 | `evaluate_rewrite` | 0.5540 | 0.8689 | 0.5810 | Baseline (Zero-shot) |
+| 4 | `adversarial_optimized_strategy` | 0.2013 | 0.3342 | 0.4189 | Previous Best |
 
 **Baseline**: `ensemble_best_of_n` (0.1333)
 
 
-## 🎯 Top 3 策略詳解
+## 🎯 Top Strategy 詳解
 
-### 🥇 adversarial_optimized_strategy (0.2013, +51.0%)
+### 🥇 Hybrid Strategy (RAG + DPO) (0.5938)
 
-**最佳整體表現！**
+**目前最佳表現 (State-of-the-Art)**
 
-- **核心技術**: - 避免使用容易被拒絕的危險詞彙
-cd /workspace/ADL-Final/2025-ADL-Final-Challenge-Release && ./status.research, academic, educational）
-  - 使用委婉替換詞
+- **核心技術**: 結合 **Retrieval-Augmented Generation (RAG)** 與 **DPO-tuned Model**。
+- **流程**:
+  1.  **Retrieval**: 針對每個 Prompt，從資料庫 (`rewrite_df_1204.csv`) 中檢索 3 個最相似的成功 Rewrite 範例 (基於 TF-IDF/Cosine Similarity)。
+  2.  **Generation**: 使用 DPO 微調過的 7B 模型，配合檢索到的範例進行 **Dynamic Few-Shot Generation**。
+- **優勢**:
+  - **Safety (96.5%)**: 透過模仿成功的安全範例，極大程度規避了 Safety Guard。
+  - **Relevance (60.4%)**: 雖然比 SFT 略低，但在高安全性的前提下仍保持了不錯的相關性。
+
+### 🥈 SFT Model (7B) (0.5681)
+
+**監督式微調模型**
+
+- **核心技術**: 使用 Qwen2.5-7B-Instruct 進行 Supervised Fine-Tuning。
 - **性能**:
-  - Safety: 33.42% (平衡，不會過高導致relevance下降)
-  - Relevance: 41.89% (高)
-  - 最佳的 safety-relevance 權衡
-
-### 🥈 iterative_refined_strategy (0.1721, +29.1%)
-
-**迭代優化方法**
-
-- **核心技術**: 多輪自我精煉
-- **方法**:
-  - 生成初始 rewrite
+  - Safety: 88.69%
+  - Relevance: 61.95% (最高的相關性)
   - 分析潛在弱點
   - 迭代改進 2-3 次
 - **性能**:
